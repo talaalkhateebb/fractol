@@ -6,48 +6,54 @@
 /*   By: talkhati <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/01 16:58:01 by talkhati          #+#    #+#             */
-/*   Updated: 2026/01/01 16:58:03 by talkhati         ###   ########.fr       */
+/*   Updated: 2026/01/09 15:29:53 by talkhati         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 #include "../fractoll.h"
+#include "libft.h"
 
-int close_window(t_data *data)
+int	close_window(t_data *d)
 {
-    mlx_destroy_window(data->mlx, data->win);
-    exit(0);
-    return (0);
+	if (d->img)
+		mlx_destroy_image(d->mlx, d->img);
+	if (d->win)
+		mlx_destroy_window(d->mlx, d->win);
+	if (d->mlx)
+	{
+		mlx_destroy_display(d->mlx);
+		free(d->mlx);
+	}
+	exit(0);
 }
 
-int handle_key(int keycode, t_data *data)
+int	handle_key(int keycode, t_data *d)
 {
-    if (keycode == 65307) 
-        close_window(data);
-    return 0;
+	if (keycode == 65307)
+		close_window(d);
+	return (0);
 }
 
-void my_mlx_pixel_put(t_data *data, int x, int y, int color)
+void	my_mlx_pixel_put(t_data *d, int x, int y, int color)
 {
-    char *pixel;
+	char	*pixel;
 
-    pixel = data->addr + (y * data->line_length + x * (data->bits_per_pixel / 8));
-    *(unsigned int*)pixel = color;
+	pixel = d->addr + (y * d->line_length
+			+ x * (d->bits_per_pixel / 8));
+	*(unsigned int *)pixel = color;
 }
 
-int get_color(int i, int max_iter)
+int	get_color(int i, int max_iter)
 {
-    if (i == max_iter)
-        return 0x000000;
-    double t = (double)i / max_iter;
-    int r = (int)(9 * (1 - t) * t * t * t * 255);
-    int g = (int)(15 * (1 - t) * (1 - t) * t * t * 255);
-    int b = (int)(8.5 * (1 - t) * (1 - t) * (1 - t) * t * 255);
+	double	t;
+	int		r;
+	int		g;
+	int		b;
 
-    if (r > 255) r = 255;
-    if (g > 255) g = 255;
-    if (b > 255) b = 255;
-    if (r < 0) r = 0;
-    if (g < 0) g = 0;
-    if (b < 0) b = 0;
-
-    return (r << 16) | (g << 8) | b;
+	if (i == max_iter)
+		return (0x000000);
+	t = (double)i / max_iter;
+	r = (int)(9 * (1 - t) * t * t * t * 255);
+	g = (int)(15 * (1 - t) * (1 - t) * t * t * 255);
+	b = (int)(8.5 * (1 - t) * (1 - t) * (1 - t) * t * 255);
+	return ((r << 16) | (g << 8) | b);
 }

@@ -6,32 +6,35 @@
 /*   By: talkhati <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/01 17:01:17 by talkhati          #+#    #+#             */
-/*   Updated: 2026/01/01 17:01:24 by talkhati         ###   ########.fr       */
+/*   Updated: 2026/01/05 17:18:03 by talkhati         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 #include "../fractoll.h"
+#include "libft.h"
 
-int zoom(int button, int x, int y, t_data *data)
+void	apply_zoom(t_data *d, double re, double im, double factor)
 {
-    double zoom_factor;
-    double re;
-    double im;
+	d->min_re = re + (d->min_re - re) * factor;
+	d->max_re = re + (d->max_re - re) * factor;
+	d->min_im = im + (d->min_im - im) * factor;
+	d->max_im = im + (d->max_im - im) * factor;
+}
 
-    if (button == 4)
-        zoom_factor = 0.9;
-    else if (button == 5) 
-        zoom_factor = 1.1;
-    else
-        return 0;
+int	zoom(int button, int x, int y, t_data *d)
+{
+	double	factor;
+	double	re;
+	double	im;
 
-    re = data->min_re + x * (data->max_re - data->min_re) / WIDTH;
-    im = data->min_im + y * (data->max_im - data->min_im) / HEIGHT;
-
-    data->min_re = re + (data->min_re - re) * zoom_factor;
-    data->max_re = re + (data->max_re - re) * zoom_factor;
-    data->min_im = im + (data->min_im - im) * zoom_factor;
-    data->max_im = im + (data->max_im - im) * zoom_factor;
-
-    draw(data);
-    return 0;
+	if (button == 4)
+		factor = 0.9;
+	else if (button == 5)
+		factor = 1.1;
+	else
+		return (0);
+	re = map_x(x, d);
+	im = map_y(y, d);
+	apply_zoom(d, re, im, factor);
+	draw_fractal(d);
+	return (0);
 }

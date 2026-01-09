@@ -11,30 +11,38 @@
 # **************************************************************************** #
 
 NAME = fractol
+LIBFT_DIR = ../libft
+LIBFT = $(LIBFT_DIR)/libft.a
 SRC = src/main.c \
 	  src/draw.c \
-	  src/events.c \
-	  src/fractals.c \
-	  src/utils.c
+	  src/zoom.c \
+	  src/output.c \
+	  src/handel.c
+
 OBJ = $(SRC:.c=.o)
 
 MLX = minilibx-linux/libmlx.a
 
 CC = cc
-CFLAGS = -Wall -Wextra -Werror -Iminilibx-linux
-LDFLAGS = -Lminilibx-linux -lmlx -lXext -lX11 -lm
+CFLAGS = -Wall -Wextra -Werror -Iminilibx-linux -I$(LIBFT_DIR)
+LDFLAGS = -Lminilibx-linux -lmlx -lXext -lX11 -lm -L$(LIBFT_DIR) -lft
 
-all: $(NAME)
+all: $(LIBFT) $(NAME)
 
-$(NAME): $(OBJ)
-	$(CC) $(CFLAGS) $(OBJ) $(MLX) $(LDFLAGS) -o $(NAME)
+$(LIBFT):
+	make -C $(LIBFT_DIR)
+
+$(NAME): $(OBJ) $(LIBFT)
+	$(CC) $(CFLAGS) $(OBJ) $(MLX) $(LIBFT) $(LDFLAGS) -o $(NAME)
 
 clean:
 	rm -f $(OBJ)
+	make -C $(LIBFT_DIR) clean
 
 fclean: clean
 	rm -f $(NAME)
+	make -C $(LIBFT_DIR) fclean
 
-re: fclean all 
+re: fclean all
 
 .PHONY: all clean fclean re

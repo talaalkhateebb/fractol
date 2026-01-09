@@ -6,98 +6,76 @@
 /*   By: talkhati <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/01 16:55:22 by talkhati          #+#    #+#             */
-/*   Updated: 2026/01/01 17:30:55 by talkhati         ###   ########.fr       */
+/*   Updated: 2026/01/06 14:33:14 by talkhati         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../fractoll.h"
+#include "libft.h"
 
-int mandelbrot(double cx, double cy, int max_iter)
+double	map_x(int x, t_data *d)
 {
-    double zx = 0;
-    double zy = 0;
-    double tmp;
-    int i = 0;
-
-    while (zx * zx + zy * zy < 4 && i < max_iter)
-    {
-        tmp = zx * zx - zy * zy + cx;
-        zy = 2 * zx * zy + cy;
-        zx = tmp;
-        i++;
-    }
-    return i;
+	return (d->min_re + (x / (double)WIDTH) * (d->max_re - d->min_re));
 }
 
-int julia(double zx, double zy, double cx, double cy, int max_iter)
+double	map_y(int y, t_data *d)
 {
-    double tmp;
-    int i = 0;
-
-    while (zx * zx + zy * zy < 4 && i < max_iter)
-    {
-        tmp = zx * zx - zy * zy + cx;
-        zy = 2 * zx * zy + cy;
-        zx = tmp;
-        i++;
-    }
-    return i;
+	return (d->min_im + (y / (double)HEIGHT) * (d->max_im - d->min_im));
 }
 
-void draw_mandelbrot(t_data *data)
+int	fractal_iter(double zx, double zy, t_data *d)
 {
-    int x, y;
-    double cx, cy;
-    int i;
-    int color;
+	double	tmp;
+	int		i;
 
-    y = 0;
-    while (y < HEIGHT)
-    {
-        x = 0;
-        while (x < WIDTH)
-        {
-            cx = data->min_re + (x / (double)WIDTH) * (data->max_re - data->min_re);
-            cy = data->min_im + (y / (double)HEIGHT) * (data->max_im - data->min_im);
-            i = mandelbrot(cx, cy, data->max_iter);
-            color = get_color(i, data->max_iter);
-            my_mlx_pixel_put(data, x, y, color);
-            x++;
-        }
-        y++;
-    }
-    mlx_put_image_to_window(data->mlx, data->win, data->img, 0, 0);
+	i = 0;
+	while (zx * zx + zy * zy < 4 && i < d->max_iter)
+	{
+		tmp = zx * zx - zy * zy + d->julia_cx;
+		zy = 2 * zx * zy + d->julia_cy;
+		zx = tmp;
+		i++;
+	}
+	return (i);
 }
 
-void draw_julia(t_data *data)
+void	draw_pixel(int x, int y, t_data *d)
 {
-    int x, y;
-    double zx, zy;
-    int i;
-    int color;
+	double	zx;
+	double	zy;
+	int		i;
 
-    y = 0;
-    while (y < HEIGHT)
-    {
-        x = 0;
-        while (x < WIDTH)
-        {
-            zx = data->min_re + (x / (double)WIDTH) * (data->max_re - data->min_re);
-            zy = data->min_im + (y / (double)HEIGHT) * (data->max_im - data->min_im);
-            i = julia(zx, zy, data->julia_cx, data->julia_cy, data->max_iter);
-            color = get_color(i, data->max_iter);
-            my_mlx_pixel_put(data, x, y, color);
-            x++;
-        }
-        y++;
-    }
-    mlx_put_image_to_window(data->mlx, data->win, data->img, 0, 0);
+	if (d->type == Mandelbrot)
+	{
+		zx = 0;
+		zy = 0;
+		d->julia_cx = map_x(x, d);
+		d->julia_cy = map_y(y, d);
+	}
+	else
+	{
+		zx = map_x(x, d);
+		zy = map_y(y, d);
+	}
+	i = fractal_iter(zx, zy, d);
+	my_mlx_pixel_put(d, x, y, get_color(i, d->max_iter));
 }
 
-void draw(t_data *data)
+void	draw_fractal(t_data *d)
 {
-    if (data->type == Mandelbrot)
-        draw_mandelbrot(data);
-    else if (data->type == Julia)
-        draw_julia(data);
+	int	x;
+	int	y;
+
+	y = 0;
+	while (y < HEIGHT)
+	{
+		x = 0;
+		while (x < WIDTH)
+		{
+			draw_pixel(x, y, d);
+			x++;
+		}
+		y++;
+	}
+	mlx_put_image_to_window(d->mlx, d->win, d->img, 0, 0);
 }
