@@ -6,7 +6,7 @@
 /*   By: talkhati <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/01 17:06:46 by talkhati          #+#    #+#             */
-/*   Updated: 2026/01/09 16:24:12 by talkhati         ###   ########.fr       */
+/*   Updated: 2026/01/17 16:17:21 by talkhati         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 /*#ifndef FRACTOLL_H
@@ -71,6 +71,7 @@ int		parse_args(int argc, char **argv, t_data *data);
 # include <unistd.h>
 # include <math.h>
 # include <pthread.h>
+# include <ctype.h>
 # include "mlx.h"
 
 # define WIDTH 800
@@ -101,6 +102,10 @@ typedef struct s_data
 	int			max_iter;
 	double		julia_cx;
 	double		julia_cy;
+	int			sign;
+	double		result;
+	double		decimal;
+	double		div;
 	t_fractal	type;
 }	t_data;
 
@@ -109,6 +114,7 @@ int		handle_key(int keycode, t_data *data);
 void	my_mlx_pixel_put(t_data *data, int x, int y, int color);
 double	map_x(int x, t_data *data);
 double	map_y(int y, t_data *data);
+double	ft_atof(t_data *f, const char *str);
 int		fractal_iter(double zx, double zy, t_data *data);
 void	draw_pixel(int x, int y, t_data *data);
 void	draw_fractal(t_data *data);

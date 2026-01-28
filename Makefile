@@ -11,7 +11,8 @@
 # **************************************************************************** #
 
 NAME = fractol
-LIBFT_DIR = ../libft
+LIBFT_DIR = libft
+mini_lx = minilibx-linux
 LIBFT = $(LIBFT_DIR)/libft.a
 SRC = src/main.c \
 	  src/draw.c \
@@ -21,27 +22,31 @@ SRC = src/main.c \
 
 OBJ = $(SRC:.c=.o)
 
-MLX = minilibx-linux/libmlx.a
+MLX = $(mini_lx)/libmlx.a
 
 CC = cc
 CFLAGS = -Wall -Wextra -Werror -Iminilibx-linux -I$(LIBFT_DIR)
 LDFLAGS = -Lminilibx-linux -lmlx -lXext -lX11 -lm -L$(LIBFT_DIR) -lft
 
-all: $(LIBFT) $(NAME)
+all: $(LIBFT) $(NAME) $(MLX)
 
+$(MLX):
+	make -C $(mini_lx)
 $(LIBFT):
 	make -C $(LIBFT_DIR)
 
-$(NAME): $(OBJ) $(LIBFT)
+$(NAME): $(OBJ) $(LIBFT) $(MLX)
 	$(CC) $(CFLAGS) $(OBJ) $(MLX) $(LIBFT) $(LDFLAGS) -o $(NAME)
 
 clean:
 	rm -f $(OBJ)
 	make -C $(LIBFT_DIR) clean
+	make -C $(mini_lx) clean
 
 fclean: clean
 	rm -f $(NAME)
 	make -C $(LIBFT_DIR) fclean
+	make -C $(mini_lx) clean
 
 re: fclean all
 
